@@ -2,7 +2,7 @@
 Reusable Apache Wicket panels for Git-backed configuration management. A library, not a server. Depends on dev.geoverse:jgit-config:0.1.0-SNAPSHOT.
 
 ## Build
-Install the companion jgit-config source first (`mvn clean install`), then run `mvn clean verify` here. Java 17; Wicket 9.19.0 is a provisional baseline, override with `-Dwicket.version=...` to match the host. Wicket is provided by the host.
+Install the companion jgit-config source first (`mvn clean install`), then run `mvn clean verify` here. The integration baseline is Java 17 and Wicket 10.11.0, matching GeoServer 3.0.2. Override `-Dwicket.version=...` only when testing another explicitly supported host. Wicket and Jakarta Servlet are provided by the host.
 
 ## Embed
 ```java
