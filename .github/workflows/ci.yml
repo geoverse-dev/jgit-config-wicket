@@ -1,0 +1,16 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install companion core
+        run: |
+          git clone https://github.com/geoverse-dev/jgit-config.git "$RUNNER_TEMP/jgit-config"
+          mvn -B -f "$RUNNER_TEMP/jgit-config/pom.xml" install
+      - run: mvn -B verify

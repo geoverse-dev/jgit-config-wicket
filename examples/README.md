@@ -1,0 +1,2 @@
+# Integration example
+Implement ConfigHost in your application with a serializable service locator. Its open() returns a fresh GitConfig handle configured with host policy and lifecycle. Its authorize() must throw on denied access. Its identity() derives the authenticated user. The manager closes each handle after the operation. Host-wide synchronization remains the host responsibility. Add the panel to a Wicket page with matching markup ID. Do not use a permissive authorization stub in production.
