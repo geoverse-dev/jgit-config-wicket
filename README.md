@@ -4,7 +4,7 @@ Reusable Apache Wicket panels for Git-backed configuration management. A library
 ## Build
 Install the companion jgit-config source first (`mvn clean install`), then run `mvn clean verify` here. The integration baseline is Java 17 and Wicket 10.11.0, matching GeoServer 3.0.2. Override `-Dwicket.version=...` only when testing another explicitly supported host. Wicket and Jakarta Servlet are provided by the host.
 
-The build enforces at least 85% line coverage with JaCoCo. Repository-local
+The build enforces at least 85% line and branch coverage with JaCoCo. Repository-local
 commands are available through `make test`, `make coverage`, `make verify`, and
 `make clean`. The HTML report is generated at `target/site/jacoco/index.html`.
 

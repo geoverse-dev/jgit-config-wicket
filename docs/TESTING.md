@@ -1,2 +1,2 @@
 # Validation
-Install the companion core snapshot and run `make verify`. Tests use a temporary repository and WicketTester and cover rendering, authorization, confirmations, save, discard, version selection and non-destructive restore. Compatibility must still be tested against each target host Wicket version.
+Install the companion core snapshot and run `make verify`. Tests use temporary repositories and WicketTester and cover rendering, authorization, confirmations, save, discard, version selection, non-destructive restore, failure handling, action access levels, bounded output and basic/advanced history states. The build requires at least 85% line and branch coverage. Compatibility must still be tested against each target host Wicket version.

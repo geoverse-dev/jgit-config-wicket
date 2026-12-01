@@ -65,6 +65,182 @@ public class PanelsCoverageTest {
     }
 
     @Test
+    public void everyDeclaredActionHasTheExpectedAccessLevel() {
+        StatusPanel status = new StatusPanel("status", host);
+        assertEquals(ConfigHost.Access.READ, status.access("Refresh"));
+
+        ChangesPanel changes = new ChangesPanel("changes", host);
+        assertEquals(ConfigHost.Access.READ, changes.access("Status"));
+        assertEquals(ConfigHost.Access.READ, changes.access("Working diff"));
+        assertEquals(ConfigHost.Access.READ, changes.access("Staged diff"));
+        assertEquals(ConfigHost.Access.WRITE, changes.access("Commit all changes"));
+
+        HistoryPanel history = new HistoryPanel("history", host);
+        assertEquals(ConfigHost.Access.READ, history.access("History"));
+        assertEquals(ConfigHost.Access.READ, history.access("Compare revisions"));
+
+        FilesPanel files = new FilesPanel("files", host);
+        assertEquals(ConfigHost.Access.READ, files.access("List files"));
+        assertEquals(ConfigHost.Access.READ, files.access("Read file"));
+
+        BranchesPanel branches = new BranchesPanel("branches", host);
+        assertEquals(ConfigHost.Access.READ, branches.access("List branches"));
+        assertEquals(ConfigHost.Access.WRITE, branches.access("Create branch"));
+        assertEquals(ConfigHost.Access.WRITE, branches.access("Activate branch"));
+
+        VersionsPanel versions = new VersionsPanel("versions", host);
+        assertEquals(ConfigHost.Access.READ, versions.access("List versions"));
+        assertEquals(ConfigHost.Access.WRITE, versions.access("Create tag"));
+
+        RestorePanel restore = new RestorePanel("restore", host);
+        assertEquals(ConfigHost.Access.WRITE, restore.access("Checkout revision (detached HEAD)"));
+        assertEquals(ConfigHost.Access.WRITE, restore.access("Restore as new commit"));
+
+        IgnoreRulesPanel ignore = new IgnoreRulesPanel("ignore", host);
+        assertEquals(ConfigHost.Access.READ, ignore.access("Show managed rules"));
+        assertEquals(ConfigHost.Access.READ, ignore.access("Show custom rules"));
+        assertEquals(ConfigHost.Access.WRITE, ignore.access("Replace custom rules"));
+
+        RemotesPanel remotes = new RemotesPanel("remotes", host);
+        assertEquals(ConfigHost.Access.READ, remotes.access("List remotes"));
+        assertEquals(ConfigHost.Access.REMOTE, remotes.access("Add remote"));
+        assertEquals(ConfigHost.Access.REMOTE, remotes.access("Fetch"));
+        assertEquals(ConfigHost.Access.REMOTE, remotes.access("Pull fast-forward"));
+        assertEquals(ConfigHost.Access.REMOTE, remotes.access("Push"));
+    }
+
+    @Test
+    public void historyMutationsRequireExplicitConfirmation() throws Exception {
+        Files.writeString(root.resolve("config.xml"), "pending");
+        tester.startPage(HistoryTestPage.class);
+
+        FormTester save = tester.newFormTester("history:save", false);
+        save.setValue("message", "not saved");
+        save.submit();
+        tester.assertErrorMessages("Confirm before saving the version.");
+
+        tester.startPage(HistoryTestPage.class);
+        FormTester discard = tester.newFormTester("history:discard", false);
+        discard.submit();
+        tester.assertErrorMessages("Confirm before discarding changes.");
+
+        tester.startPage(HistoryTestPage.class);
+        FormTester restore = tester.newFormTester("history:detailsPanel:restore", false);
+        restore.submit();
+        tester.assertErrorMessages("Confirm before restoring this version.");
+    }
+
+    @Test
+    public void cleanAndUnavailableHistoriesRenderSafeStates() throws Exception {
+        tester.startPage(HistoryTestPage.class);
+        tester.assertInvisible("history:save");
+        tester.assertInvisible("history:discard");
+        assertTrue(tester.getLastResponseAsString().contains("All catalog changes are saved."));
+
+        host.denied = true;
+        tester.startPage(HistoryTestPage.class);
+        assertTrue(tester.getLastResponseAsString().contains("Configuration history is temporarily unavailable."));
+    }
+
+    @Test
+    public void emptyRepositoryRendersWithoutASelectedVersion() throws Exception {
+        Path empty = temporary.newFolder("empty-repo").toPath();
+        try (GitConfig ignored = GitConfig.initialize(empty, ConfigurationPolicy.defaults(), new ConfigurationLifecycle() {})) {}
+        host = new TestHost(empty);
+        HistoryTestPage.host = host;
+        tester.startPage(HistoryTestPage.class);
+        tester.assertNoErrorMessage();
+        assertTrue(tester.getLastResponseAsString().contains("Select a saved version"));
+    }
+
+    @Test
+    public void authorizedMutationFailureIsReportedWithoutLeakingTheCause() throws Exception {
+        Files.writeString(root.resolve("config.xml"), "pending");
+        tester.startPage(HistoryTestPage.class);
+        host.denied = true;
+        FormTester save = tester.newFormTester("history:save", false);
+        save.setValue("message", "denied");
+        save.setValue("confirm", true);
+        save.submit();
+        tester.assertErrorMessages("The configuration version could not be saved.");
+    }
+
+    @Test
+    public void invalidExecuteActionsAreRejectedByEveryPanel() throws Exception {
+        try (GitConfig config = host.open()) {
+            assertThrows(IllegalArgumentException.class, () -> new StatusPanel("p", host).execute(config, "bad", "", ""));
+            assertThrows(IllegalArgumentException.class, () -> new HistoryPanel("p", host).execute(config, "bad", "", ""));
+            assertThrows(IllegalArgumentException.class, () -> new FilesPanel("p", host).execute(config, "bad", "", ""));
+            assertThrows(IllegalArgumentException.class, () -> new BranchesPanel("p", host).execute(config, "bad", "", ""));
+            assertThrows(IllegalArgumentException.class, () -> new VersionsPanel("p", host).execute(config, "bad", "", ""));
+            assertThrows(IllegalArgumentException.class, () -> new RestorePanel("p", host).execute(config, "bad", "", ""));
+            assertThrows(IllegalArgumentException.class, () -> new IgnoreRulesPanel("p", host).execute(config, "bad", "", ""));
+            assertThrows(IllegalArgumentException.class, () -> new RemotesPanel("p", host).execute(config, "bad", "", ""));
+        }
+    }
+
+    @Test
+    public void operationFormRequiresConfirmationAndBoundsLargeOutput() throws Exception {
+        Files.writeString(root.resolve("config.xml"), "x".repeat(110_000));
+        ChangesPanel panel = new ChangesPanel("changes", host);
+        tester.startComponentInPage(panel);
+        FormTester form = tester.newFormTester("changes:form", false);
+        form.select("action", 3);
+        form.submit();
+        tester.assertLabel("changes:result", "Confirmation required");
+
+        tester.startComponentInPage(new ChangesPanel("changes", host));
+        form = tester.newFormTester("changes:form", false);
+        form.select("action", 1);
+        form.submit();
+        assertTrue(tester.getComponentFromLastRenderedPage("changes:result").getDefaultModelObjectAsString().endsWith("[truncated]"));
+    }
+
+    @Test
+    public void advancedHistoryRendersInactiveBranchesAndProtectedDiff() throws Exception {
+        try (GitConfig config = host.open()) { config.createBranch("feature", "HEAD"); }
+        host.allowDiff = false;
+        tester.startComponentInPage(new ConfigurationHistoryPanel("history", host, ConfigurationHistoryPanel.Mode.ADVANCED));
+        String response = tester.getLastResponseAsString();
+        assertTrue(response.contains("cfg-advanced"));
+        assertTrue(response.contains("feature"));
+        tester.clickLink("history:diffTab");
+        assertTrue(tester.getLastResponseAsString().contains("protected by the host security policy"));
+    }
+
+    @Test
+    public void historyClassifiesAddedRemovedAndLargeRevisionContent() throws Exception {
+        Files.writeString(root.resolve("config.xml"), "x".repeat(110_000));
+        try (GitConfig config = host.open()) { config.commit("large", host.identity()); }
+        tester.startPage(HistoryTestPage.class);
+        tester.clickLink("history:diffTab");
+        assertTrue(tester.getLastResponseAsString().contains("[truncated]"));
+
+        Files.delete(root.resolve("config.xml"));
+        try (GitConfig config = host.open()) { config.commit("removed", host.identity()); }
+        tester.startPage(HistoryTestPage.class);
+        tester.clickLink("history:changesTab");
+        assertTrue(tester.getLastResponseAsString().contains("Removed"));
+
+        Files.writeString(root.resolve("new.xml"), "new");
+        tester.startPage(HistoryTestPage.class);
+        assertTrue(tester.getLastResponseAsString().contains("New: new.xml"));
+    }
+
+    @Test
+    public void emptyRepositoryRejectsConfirmedRestore() throws Exception {
+        Path empty = temporary.newFolder("empty-restore").toPath();
+        try (GitConfig ignored = GitConfig.initialize(empty, ConfigurationPolicy.defaults(), new ConfigurationLifecycle() {})) {}
+        host = new TestHost(empty);
+        HistoryTestPage.host = host;
+        tester.startPage(HistoryTestPage.class);
+        FormTester restore = tester.newFormTester("history:detailsPanel:restore", false);
+        restore.setValue("confirm", true);
+        restore.submit();
+        tester.assertErrorMessages("The selected version could not be restored. Save or discard pending changes first.");
+    }
+
+    @Test
     public void delegatesEveryPanelActionToCoreAndHost() throws Exception {
         try (GitConfig config = host.open()) {
             StatusPanel status = render(new StatusPanel("status", host));
@@ -192,6 +368,7 @@ public class PanelsCoverageTest {
         private static final long serialVersionUID = 1L;
         private final String root;
         private boolean denied;
+        private boolean allowDiff = true;
 
         TestHost(Path root) { this.root = root.toString(); }
 
@@ -208,7 +385,7 @@ public class PanelsCoverageTest {
         }
 
         @Override public boolean canReadFile(String path) { return true; }
-        @Override public boolean canReadDiff() { return true; }
+        @Override public boolean canReadDiff() { return allowDiff; }
         @Override public List<String> customIgnoreRules() { return List.of("custom"); }
         @Override public List<String> managedIgnoreRules() { return List.of("managed"); }
     }
