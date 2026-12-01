@@ -5,6 +5,8 @@ import static org.junit.Assert.*;
 import dev.geoverse.jgitconfig.ConfigurationLifecycle;
 import dev.geoverse.jgitconfig.ConfigurationPolicy;
 import dev.geoverse.jgitconfig.GitConfig;
+import java.io.ByteArrayOutputStream;
+import java.io.ObjectOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -241,6 +243,124 @@ public class PanelsCoverageTest {
     }
 
     @Test
+    public void statusPanelRefreshesRepositoryState() throws Exception {
+        try (GitConfig config = host.open()) {
+            StatusPanel panel = render(new StatusPanel("status", host));
+            assertEquals(ConfigHost.Access.READ, panel.access("Refresh"));
+            assertTrue(panel.execute(config, "Refresh", "", "").contains("Status"));
+            assertThrows(IllegalArgumentException.class, () -> panel.access("unknown"));
+        }
+    }
+
+    @Test
+    public void changesPanelReadsDiffsAndCommitsPendingFiles() throws Exception {
+        try (GitConfig config = host.open()) {
+            ChangesPanel panel = render(new ChangesPanel("changes", host));
+            assertNotNull(panel.execute(config, "Status", "", ""));
+            assertNotNull(panel.execute(config, "Working diff", "", ""));
+            assertNotNull(panel.execute(config, "Staged diff", "", ""));
+            Files.writeString(root.resolve("config.xml"), "changed");
+            assertFalse(panel.execute(config, "Commit all changes", "focused commit", "").isBlank());
+            assertEquals("focused commit", config.history("HEAD", 1).get(0).message());
+        }
+    }
+
+    @Test
+    public void changesPanelProtectsWorkingAndStagedDiffs() throws Exception {
+        host.allowDiff = false;
+        try (GitConfig config = host.open()) {
+            ChangesPanel panel = new ChangesPanel("changes", host);
+            assertThrows(SecurityException.class, () -> panel.execute(config, "Working diff", "", ""));
+            assertThrows(SecurityException.class, () -> panel.execute(config, "Staged diff", "", ""));
+        }
+    }
+
+    @Test
+    public void historyPanelComparesOnlyWhenDiffAccessIsAllowed() throws Exception {
+        try (GitConfig config = host.open()) {
+            HistoryPanel panel = new HistoryPanel("history", host);
+            assertNotNull(panel.execute(config, "History", "", ""));
+            assertNotNull(panel.execute(config, "Compare revisions", "HEAD", "HEAD"));
+            host.allowDiff = false;
+            assertThrows(SecurityException.class, () -> panel.execute(config, "Compare revisions", "HEAD", "HEAD"));
+        }
+    }
+
+    @Test
+    public void filesPanelAppliesHostFileAuthorization() throws Exception {
+        try (GitConfig config = host.open()) {
+            FilesPanel panel = new FilesPanel("files", host);
+            assertTrue(panel.execute(config, "List files", "", "").contains("config.xml"));
+            assertEquals("one", panel.execute(config, "Read file", "HEAD", "config.xml"));
+            host.allowFile = false;
+            assertThrows(SecurityException.class, () -> panel.execute(config, "Read file", "HEAD", "config.xml"));
+        }
+    }
+
+    @Test
+    public void branchesPanelCreatesAndActivatesBranch() throws Exception {
+        try (GitConfig config = host.open()) {
+            BranchesPanel panel = new BranchesPanel("branches", host);
+            assertTrue(panel.execute(config, "List branches", "", "").contains("main"));
+            assertEquals("Branch created", panel.execute(config, "Create branch", "feature", "HEAD"));
+            assertEquals("Branch activated", panel.execute(config, "Activate branch", "feature", ""));
+            assertEquals("feature", config.status().repository().branch());
+        }
+    }
+
+    @Test
+    public void versionsPanelCreatesNamedVersion() throws Exception {
+        try (GitConfig config = host.open()) {
+            VersionsPanel panel = new VersionsPanel("versions", host);
+            assertEquals("Version created", panel.execute(config, "Create tag", "release-test", ""));
+            assertTrue(panel.execute(config, "List versions", "", "").contains("release-test"));
+        }
+    }
+
+    @Test
+    public void ignoreRulesPanelSeparatesHostAndRepositoryRules() throws Exception {
+        try (GitConfig config = host.open()) {
+            IgnoreRulesPanel panel = new IgnoreRulesPanel("ignore", host);
+            assertEquals("managed", panel.execute(config, "Show managed rules", "", ""));
+            assertEquals("custom", panel.execute(config, "Show custom rules", "", ""));
+            assertEquals("Custom rules updated", panel.execute(config, "Replace custom rules", "tmp\nlogs", ""));
+            assertTrue(Files.readString(root.resolve(".gitignore")).contains("tmp"));
+        }
+    }
+
+    @Test
+    public void pendingPathDescriptionsAreMarkupEscaped() throws Exception {
+        Files.writeString(root.resolve("config.xml"), "pending");
+        host.pathDescription = "<script>alert('unsafe')</script>";
+        tester.startPage(HistoryTestPage.class);
+        String response = tester.getLastResponseAsString();
+        assertFalse(response.contains(host.pathDescription));
+        assertTrue(response.contains("&lt;script&gt;"));
+    }
+
+    @Test
+    public void historyPanelCanBeSerializedWithoutAnOpenRepository() throws Exception {
+        ConfigurationHistoryPanel panel = new ConfigurationHistoryPanel("history", host);
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ObjectOutputStream output = new ObjectOutputStream(bytes)) {
+            output.writeObject(panel);
+        }
+        assertTrue(bytes.size() > 0);
+    }
+
+    @Test
+    public void deniedDiscardReportsSafeMessage() throws Exception {
+        Files.writeString(root.resolve("config.xml"), "pending");
+        tester.startPage(HistoryTestPage.class);
+        host.denied = true;
+        FormTester discard = tester.newFormTester("history:discard", false);
+        discard.setValue("confirm", true);
+        discard.submit();
+        tester.assertErrorMessages("Pending changes could not be discarded.");
+        assertEquals("pending", Files.readString(root.resolve("config.xml")));
+    }
+
+    @Test
     public void delegatesEveryPanelActionToCoreAndHost() throws Exception {
         try (GitConfig config = host.open()) {
             StatusPanel status = render(new StatusPanel("status", host));
@@ -369,6 +489,8 @@ public class PanelsCoverageTest {
         private final String root;
         private boolean denied;
         private boolean allowDiff = true;
+        private boolean allowFile = true;
+        private String pathDescription;
 
         TestHost(Path root) { this.root = root.toString(); }
 
@@ -384,9 +506,10 @@ public class PanelsCoverageTest {
             return new GitConfig.Identity("Test", "test@example.org");
         }
 
-        @Override public boolean canReadFile(String path) { return true; }
+        @Override public boolean canReadFile(String path) { return allowFile; }
         @Override public boolean canReadDiff() { return allowDiff; }
         @Override public List<String> customIgnoreRules() { return List.of("custom"); }
         @Override public List<String> managedIgnoreRules() { return List.of("managed"); }
+        @Override public String describePath(String path) { return pathDescription == null ? path : pathDescription; }
     }
 }
