@@ -4,10 +4,30 @@ Reusable Apache Wicket panels for Git-backed configuration management. A library
 ## Build
 Install the companion jgit-config source first (`mvn clean install`), then run `mvn clean verify` here. The integration baseline is Java 17 and Wicket 10.11.0, matching GeoServer 3.0.2. Override `-Dwicket.version=...` only when testing another explicitly supported host. Wicket and Jakarta Servlet are provided by the host.
 
+The build enforces at least 85% line coverage with JaCoCo. Repository-local
+commands are available through `make test`, `make coverage`, `make verify`, and
+`make clean`. The HTML report is generated at `target/site/jacoco/index.html`.
+
 ## Embed
 ```java
+add(new ConfigurationHistoryPanel("history", host));
 add(new ConfigurationManagerPanel("gitconfig", host));
 ```
-Host markup: `<div wicket:id="gitconfig"></div>`. Implement ConfigHost with host authorization, repository factory, identity and lifecycle. Individual panels can be embedded separately. No GeoServer, Spring, HTTP server or REST dependencies.
+`ConfigurationHistoryPanel` is the user-oriented view for pending changes, saved versions, safe discard and non-destructive restoration. `ConfigurationManagerPanel` retains technical operations for advanced diagnostics. Implement ConfigHost with host authorization, repository factory, identity, lifecycle and optional domain-specific path descriptions. Individual panels can be embedded separately. No GeoServer, Spring, HTTP server or REST dependencies.
 
-This kickoff uses compact operation forms rather than polished tables or diff viewers. See docs for integration and security constraints. Compilation and runtime verification are pending.
+WicketTester covers rendering and the user mutation flows. See docs for integration and security constraints.
+
+## Security and Operational Considerations
+
+- Never commit passwords, credentials, tokens, private keys, or sensitive personal data to Git.
+- Restrict access to configuration repositories and their history.
+- Use trusted and appropriately secured remote Git repositories.
+- Review configuration files before publishing or synchronizing repositories.
+- Deleting a file from the current configuration does not remove it from Git history.
+- Review the [security policy](SECURITY.md), [privacy information](PRIVACY.md), [support policy](SUPPORT.md), and [disclaimer](DISCLAIMER.md).
+
+This software is provided "as is", without warranties or guarantees, subject to the terms of the Apache License 2.0. Users are responsible for evaluating its suitability, security, configuration, deployment, and regulatory compliance.
+
+This software is not designed, tested, or certified for safety-critical or mission-critical applications.
+
+To the extent permitted by applicable law, the authors and maintainers assume no liability for damages resulting from the use, misuse, modification, or integration of this software into other systems.
