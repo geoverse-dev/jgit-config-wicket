@@ -12,4 +12,6 @@ public interface ConfigHost extends Serializable {
  default boolean canReadDiff() { return false; }
  default java.util.List<String> customIgnoreRules() throws Exception { return java.util.List.of(); }
  default java.util.List<String> managedIgnoreRules() throws Exception { return java.util.List.of(); }
+ default String describePath(String path) { return path; }
+ default void discardChanges(GitConfig config) throws Exception { config.discardChanges(); }
 }

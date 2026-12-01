@@ -1,0 +1,31 @@
+<wicket:panel xmlns:wicket="http://wicket.apache.org">
+  <p class="cfg-notice" wicket:id="notice"></p>
+  <div class="cfg-dashboard">
+    <aside class="cfg-card cfg-sidebar">
+      <div class="cfg-card-title"><span class="cfg-basic-only">Current catalog</span><span class="cfg-advanced-only">Branches</span></div>
+      <p class="cfg-muted"><span class="cfg-basic-only">Save the current configuration or recover an earlier version.</span><span class="cfg-advanced-only">Inspect configuration lines and pending filesystem changes.</span></p>
+      <div class="cfg-divider"></div>
+      <div class="cfg-section-label">Branch / Line</div>
+      <div class="cfg-active-line"><span class="cfg-branch-icon">⑂</span><strong wicket:id="activeBranch"></strong><span class="cfg-current-pill">Current</span></div>
+      <div class="cfg-advanced-only"><ul class="cfg-branch-list" wicket:id="branches"><li><a wicket:id="select"><span class="cfg-branch-icon">⑂</span><span wicket:id="name"></span></a><small wicket:id="active"></small></li></ul></div>
+      <div class="cfg-divider"></div>
+      <section class="cfg-pending">
+        <div class="cfg-section-label">Unsaved changes</div><p wicket:id="pendingSummary"></p>
+        <details class="cfg-change-files"><summary>View changed catalog files</summary><ul wicket:id="changes"><li wicket:id="change"></li></ul></details>
+        <form class="cfg-save-form" wicket:id="save"><label>Description<input wicket:id="message" type="text" placeholder="For example: Added parcel layers"/></label><label class="cfg-check"><input wicket:id="confirm" type="checkbox"/> Confirm save</label><button class="cfg-button cfg-primary" type="submit">Save version</button></form>
+        <form class="cfg-discard-form cfg-advanced-only" wicket:id="discard"><label class="cfg-check"><input wicket:id="confirm" type="checkbox"/> Confirm discard</label><button class="cfg-button cfg-secondary" type="submit">Discard changes</button></form>
+      </section>
+    </aside>
+    <main class="cfg-card cfg-versions">
+      <div class="cfg-versions-heading"><div><div class="cfg-card-title">Catalog Versions — <span wicket:id="historyBranch"></span></div><p class="cfg-muted">Select a saved configuration to inspect or restore it.</p></div><span class="cfg-list-icon">☷</span></div>
+      <div class="cfg-search-placeholder">⌕ &nbsp; Search by message, author or identifier…</div>
+      <ol class="cfg-timeline" wicket:id="versions"><li><span class="cfg-node"></span><a class="cfg-version-link" wicket:id="select"><span class="cfg-version-copy"><strong wicket:id="message"></strong><small wicket:id="meta"></small></span><code wicket:id="identifier"></code></a></li></ol>
+    </main>
+    <aside class="cfg-card cfg-details">
+      <div class="cfg-detail-tabs"><a wicket:id="detailsTab">Details</a><a wicket:id="changesTab">Changes</a><a class="cfg-advanced-only" wicket:id="diffTab">Diff</a></div>
+      <div class="cfg-detail-body" wicket:id="detailsPanel"><div class="cfg-version-tag">◇ &nbsp; <code wicket:id="selectedId"></code></div><h2 wicket:id="selectedMessage"></h2><p class="cfg-muted" wicket:id="selectedMeta"></p><div class="cfg-divider"></div><div class="cfg-section-label">Actions for this version</div><form class="cfg-restore-form" wicket:id="restore"><label class="cfg-check"><input wicket:id="confirm" type="checkbox"/> Confirm restoration</label><button class="cfg-button cfg-primary cfg-wide" type="submit">↶ &nbsp; Restore to this version</button></form><div class="cfg-info-box">Restoring creates a new saved version. Newer versions remain available and are never deleted.</div></div>
+      <div class="cfg-detail-body cfg-changes-panel" wicket:id="changesPanel"><h3>Changed catalog files</h3><p class="cfg-change-summary" wicket:id="selectedChangeSummary"></p><ul class="cfg-selected-changes" wicket:id="selectedChanges"><li wicket:id="selectedChange"></li></ul></div>
+      <div class="cfg-detail-body cfg-diff-panel" wicket:id="diffPanel"><h3>Version diff</h3><pre wicket:id="selectedDiff"></pre></div>
+    </aside>
+  </div>
+</wicket:panel>

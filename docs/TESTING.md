@@ -1,2 +1,2 @@
 # Validation
-Install the companion core snapshot and run mvn clean verify. Test with a temporary repository and WicketTester; verify rendering, authorization, confirmation, commit, restore, escaped output, page serialization and host lifecycle failure. Test compatibility against the target GeoServer Wicket version. No Maven or dependency cache was available in the generation environment; the supplied code is not a verified release.
+Install the companion core snapshot and run `make verify`. Tests use a temporary repository and WicketTester and cover rendering, authorization, confirmations, save, discard, version selection and non-destructive restore. Compatibility must still be tested against each target host Wicket version.
