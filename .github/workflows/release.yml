@@ -1,0 +1,55 @@
+name: Release
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: write
+  packages: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {path: jgit-config-wicket, fetch-depth: 0}
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with: {repository: geoverse-dev/jgit-config, ref: v0.1.0, path: jgit-config}
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+          server-id: github
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
+      - name: Validate tag
+        working-directory: jgit-config-wicket
+        shell: bash
+        run: |
+          set -euo pipefail
+          release_version="${GITHUB_REF_NAME#v}"
+          project_version="$(mvn -q -DforceStdout help:evaluate -Dexpression=project.version)"
+          test "${project_version}" = "${release_version}-SNAPSHOT"
+          echo "RELEASE_VERSION=${release_version}" >> "${GITHUB_ENV}"
+      - name: Install matching core release
+        run: mvn -B -f jgit-config/pom.xml versions:set -DnewVersion="${RELEASE_VERSION}" -DgenerateBackupPoms=false && mvn -B -f jgit-config/pom.xml clean install
+      - name: Set release versions
+        working-directory: jgit-config-wicket
+        run: mvn -B versions:set -DnewVersion="${RELEASE_VERSION}" -DgenerateBackupPoms=false && mvn -B versions:set-property -Dproperty=jgit-config.version -DnewVersion="${RELEASE_VERSION}" -DgenerateBackupPoms=false
+      - name: Test and build release artifacts
+        working-directory: jgit-config-wicket
+        run: mvn -B --no-transfer-progress -Prelease clean verify
+      - name: Stage metadata and checksums
+        working-directory: jgit-config-wicket
+        shell: bash
+        run: |
+          cp pom.xml "target/jgit-config-wicket-${RELEASE_VERSION}.pom"
+          cd target
+          sha256sum "jgit-config-wicket-${RELEASE_VERSION}.jar" "jgit-config-wicket-${RELEASE_VERSION}-sources.jar" "jgit-config-wicket-${RELEASE_VERSION}-javadoc.jar" "jgit-config-wicket-${RELEASE_VERSION}.pom" > SHA256SUMS
+      - name: Publish to GitHub Packages
+        working-directory: jgit-config-wicket
+        env: {GITHUB_ACTOR: "${{ github.actor }}", GITHUB_TOKEN: "${{ github.token }}"}
+        run: mvn -B --no-transfer-progress -Prelease deploy
+      - name: Create GitHub release
+        working-directory: jgit-config-wicket
+        env: {GH_TOKEN: "${{ github.token }}"}
+        run: gh release create "${GITHUB_REF_NAME}" target/jgit-config-wicket-${RELEASE_VERSION}.jar target/jgit-config-wicket-${RELEASE_VERSION}-sources.jar target/jgit-config-wicket-${RELEASE_VERSION}-javadoc.jar target/jgit-config-wicket-${RELEASE_VERSION}.pom target/SHA256SUMS --title "jgit-config-wicket ${RELEASE_VERSION}" --generate-notes
