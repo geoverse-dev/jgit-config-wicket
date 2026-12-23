@@ -11,7 +11,7 @@
   <scm><connection>scm:git:https://github.com/geoverse-dev/jgit-config-wicket.git</connection><developerConnection>scm:git:ssh://git@github.com/geoverse-dev/jgit-config-wicket.git</developerConnection><url>https://github.com/geoverse-dev/jgit-config-wicket</url><tag>HEAD</tag></scm>
   <issueManagement><system>GitHub</system><url>https://github.com/geoverse-dev/jgit-config-wicket/issues</url></issueManagement>
   <distributionManagement><repository><id>github</id><name>GitHub Packages</name><url>https://maven.pkg.github.com/geoverse-dev/jgit-config-wicket</url></repository></distributionManagement>
-  <properties><maven.compiler.release>17</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding><wicket.version>10.11.0</wicket.version><jgit-config.version>0.1.0-SNAPSHOT</jgit-config.version></properties>
+  <properties><maven.compiler.release>17</maven.compiler.release><project.build.sourceEncoding>UTF-8</project.build.sourceEncoding><wicket.version>10.12.0</wicket.version><jgit-config.version>0.1.0-SNAPSHOT</jgit-config.version></properties>
   <dependencies>
     <dependency><groupId>dev.geoverse</groupId><artifactId>jgit-config</artifactId><version>${jgit-config.version}</version></dependency>
     <dependency><groupId>org.apache.wicket</groupId><artifactId>wicket-core</artifactId><version>${wicket.version}</version><scope>provided</scope></dependency>
