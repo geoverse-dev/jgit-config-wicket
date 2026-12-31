@@ -8,6 +8,11 @@ The build enforces at least 85% line and branch coverage with JaCoCo. Repository
 commands are available through `make test`, `make coverage`, `make verify`, and
 `make clean`. The HTML report is generated at `target/site/jacoco/index.html`.
 
+CI installs the companion core at the immutable `JGIT_CONFIG_REF` commit in
+`.github/workflows/ci.yml`, rather than the core's default branch. Use that
+revision for a matching local build and update the pin deliberately when adopting
+new core APIs. This keeps coordinated development branches reproducible.
+
 ## Embed
 ```java
 add(new ConfigurationHistoryPanel("history", host));
