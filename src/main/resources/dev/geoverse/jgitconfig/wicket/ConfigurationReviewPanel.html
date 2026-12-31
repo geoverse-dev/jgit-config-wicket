@@ -1,0 +1,15 @@
+<wicket:panel xmlns:wicket="http://wicket.apache.org">
+  <section class="cfg-card cfg-review">
+    <h2>Review and export configuration</h2>
+    <p>Pending changes are already active. Review validates a recovery point; it does not activate or publish changes.</p>
+    <a wicket:id="pending">Review pending changes</a>
+    <form wicket:id="compare">
+      <label>Compare from <select wicket:id="from"></select></label>
+      <label>To saved version <select wicket:id="to"></select></label>
+      <button wicket:id="review" type="submit">Compare saved versions</button>
+      <a wicket:id="download">Download selected snapshot</a>
+    </form>
+    <pre role="status" wicket:id="result"></pre>
+    <details><summary>Validated text preview</summary><pre wicket:id="preview"></pre></details>
+  </section>
+</wicket:panel>

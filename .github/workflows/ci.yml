@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Update deliberately when this branch adopts a newer companion API.
-      JGIT_CONFIG_REF: 7ae6f6cfc6dfe1011a312954e783503ddbd5df7f
+      JGIT_CONFIG_REF: 1a11a16ccc23ae6887d018d51ed77cae58b81936
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
@@ -20,3 +20,12 @@ jobs:
           git -C "$RUNNER_TEMP/jgit-config" checkout --detach "$JGIT_CONFIG_REF"
           mvn -B -ntp -f "$RUNNER_TEMP/jgit-config/pom.xml" clean install
       - run: mvn -B -ntp clean verify
+      - name: Checksum candidate library and dependency manifests
+        run: sha256sum target/*.jar target/bom.json target/bom.xml > target/SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wicket-candidate
+          path: |
+            target/*.jar
+            target/bom.*
+            target/SHA256SUMS

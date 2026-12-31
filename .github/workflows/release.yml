@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with: {path: jgit-config-wicket, fetch-depth: 0}
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with: {repository: geoverse-dev/jgit-config, ref: v0.1.0, path: jgit-config}
+        with: {repository: geoverse-dev/jgit-config, ref: '${{ github.ref_name }}', path: jgit-config}
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
@@ -43,8 +43,10 @@ jobs:
         shell: bash
         run: |
           cp pom.xml "target/jgit-config-wicket-${RELEASE_VERSION}.pom"
+          cp target/bom.json "target/jgit-config-wicket-${RELEASE_VERSION}-bom.json"
+          cp target/bom.xml "target/jgit-config-wicket-${RELEASE_VERSION}-bom.xml"
           cd target
-          sha256sum "jgit-config-wicket-${RELEASE_VERSION}.jar" "jgit-config-wicket-${RELEASE_VERSION}-sources.jar" "jgit-config-wicket-${RELEASE_VERSION}-javadoc.jar" "jgit-config-wicket-${RELEASE_VERSION}.pom" > SHA256SUMS
+          sha256sum "jgit-config-wicket-${RELEASE_VERSION}.jar" "jgit-config-wicket-${RELEASE_VERSION}-sources.jar" "jgit-config-wicket-${RELEASE_VERSION}-javadoc.jar" "jgit-config-wicket-${RELEASE_VERSION}.pom" "jgit-config-wicket-${RELEASE_VERSION}-bom.json" "jgit-config-wicket-${RELEASE_VERSION}-bom.xml" > SHA256SUMS
       - name: Publish to GitHub Packages
         working-directory: jgit-config-wicket
         env: {GITHUB_ACTOR: "${{ github.actor }}", GITHUB_TOKEN: "${{ github.token }}"}
@@ -52,4 +54,4 @@ jobs:
       - name: Create GitHub release
         working-directory: jgit-config-wicket
         env: {GH_TOKEN: "${{ github.token }}"}
-        run: gh release create "${GITHUB_REF_NAME}" target/jgit-config-wicket-${RELEASE_VERSION}.jar target/jgit-config-wicket-${RELEASE_VERSION}-sources.jar target/jgit-config-wicket-${RELEASE_VERSION}-javadoc.jar target/jgit-config-wicket-${RELEASE_VERSION}.pom target/SHA256SUMS --title "jgit-config-wicket ${RELEASE_VERSION}" --generate-notes
+        run: gh release create "${GITHUB_REF_NAME}" target/jgit-config-wicket-${RELEASE_VERSION}.jar target/jgit-config-wicket-${RELEASE_VERSION}-sources.jar target/jgit-config-wicket-${RELEASE_VERSION}-javadoc.jar target/jgit-config-wicket-${RELEASE_VERSION}.pom target/jgit-config-wicket-${RELEASE_VERSION}-bom.json target/jgit-config-wicket-${RELEASE_VERSION}-bom.xml target/SHA256SUMS --title "jgit-config-wicket ${RELEASE_VERSION}" --generate-notes

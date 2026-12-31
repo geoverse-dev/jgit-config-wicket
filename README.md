@@ -1,8 +1,8 @@
 # jgit-config-wicket
-Reusable Apache Wicket panels for Git-backed configuration management. A library, not a server. Depends on dev.geoverse:jgit-config:0.1.0-SNAPSHOT.
+Reusable Apache Wicket panels for Git-backed configuration management. A library, not a server. Depends on dev.geoverse:jgit-config:0.3.0-SNAPSHOT.
 
 ## Build
-Install the companion jgit-config source first (`mvn clean install`), then run `mvn clean verify` here. The integration baseline is Java 17 and Wicket 10.11.0, matching GeoServer 3.0.2. Override `-Dwicket.version=...` only when testing another explicitly supported host. Wicket and Jakarta Servlet are provided by the host.
+Install the companion jgit-config source first (`mvn clean install`), then run `mvn clean verify` here. The integration baseline is Java 17 and Wicket 10.12.0. Release acceptance uses vanilla GeoServer 3.0.3 (Wicket 10.13.0) and Cloud 3.1.0-SNAPSHOT (Wicket 10.12.0). Override `-Dwicket.version=...` only when testing another explicitly supported host. Wicket and Jakarta Servlet are provided by the host.
 
 The build enforces at least 85% line and branch coverage with JaCoCo. Repository-local
 commands are available through `make test`, `make coverage`, `make verify`, and
@@ -14,6 +14,14 @@ revision for a matching local build and update the pin deliberately when adoptin
 new core APIs. This keeps coordinated development branches reproducible.
 
 ## Embed
+`ConfigurationReviewPanel`, also embedded in the history panel, validates pending
+changes and compares two immutable saved versions through Ajax. It preserves
+selection, groups paths using host descriptions, escapes preview output and
+omits binary/unsupported text. The host's `canPreviewFile` is independent of raw
+blob access. GeoServer keeps unrestricted historical reads/diffs disabled.
+`SnapshotDownload` authorizes and revalidates on every download request; its ZIP
+contains no repository metadata. Warnings and blockers are displayed separately.
+
 ```java
 add(new ConfigurationHistoryPanel("history", host));
 add(new ConfigurationManagerPanel("gitconfig", host));

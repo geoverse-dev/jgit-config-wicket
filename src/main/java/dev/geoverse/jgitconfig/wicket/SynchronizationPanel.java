@@ -56,7 +56,7 @@ public final class SynchronizationPanel extends Panel {
                             : host.activationPending()?"Remote update queued; reload and verification are pending.":"Remote update applied. Verify the catalog and map services before ending maintenance.");
                     if(access == ConfigHost.Access.UPDATE) activationListener.applied();
                 } catch (Exception e) {
-                    result.setObject("Synchronization could not be completed. Check permissions, remote configuration and maintenance status. For an update, also check pending changes and branch divergence.");
+                    result.setObject("Synchronization could not be completed. "+host.failureMessage(e));
                 } finally { confirmed.setObject(false); }
             }
             @Override protected void onConfigure() {

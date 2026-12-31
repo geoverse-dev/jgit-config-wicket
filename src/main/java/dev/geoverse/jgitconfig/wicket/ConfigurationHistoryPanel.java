@@ -37,6 +37,7 @@ public final class ConfigurationHistoryPanel extends Panel {
     public ConfigurationHistoryPanel(String id, ConfigHost host, Mode mode) {
         super(id);
         this.host = host;
+        add(new ConfigurationReviewPanel("review",host));
         setOutputMarkupId(true);
         Snapshot snapshot = load("HEAD");
         add(AttributeModifier.replace("class", "cfg-history "
@@ -147,7 +148,7 @@ public final class ConfigurationHistoryPanel extends Panel {
                     host.authorize(ConfigHost.Access.WRITE);
                     try (GitConfig config = host.open()) { config.commit(message.getObject(), host.identity()); }
                     setResponsePage(getPage().getClass());
-                } catch (Exception e) { error("The configuration version could not be saved."); }
+                } catch (Exception e) { error(host.failureMessage(e)); }
             }
         };
         form.add(new TextField<>("message", message).setRequired(true), new CheckBox("confirm", confirm));
@@ -218,7 +219,7 @@ public final class ConfigurationHistoryPanel extends Panel {
                 long removed = raw.stream().filter(change -> change.kind().equals("DELETE")).count();
                 List<String> changes = raw.stream().map(change -> changeLabel(change.kind()) + " · " + host.describePath(change.path())).toList();
                 String summary = raw.size() + " changed files · " + added + " added, " + modified + " modified, " + removed + " removed";
-                String diff = host.canReadDiff() ? bounded(config.revisionDiff(revision)) : "Diff content is protected by the host security policy.";
+                String diff = host.canReadDiff() ? bounded(config.revisionDiff(revision)) : host.previewRevision(config,revision);
                 return new Detail(changes, summary, diff);
             }
         } catch (Exception e) {

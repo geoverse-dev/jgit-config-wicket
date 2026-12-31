@@ -164,7 +164,7 @@ public class PanelsCoverageTest {
         save.setValue("message", "denied");
         save.setValue("confirm", true);
         save.submit();
-        tester.assertErrorMessages("The configuration version could not be saved.");
+        tester.assertErrorMessages("The action is not permitted. Check authorization, maintenance and remote settings.");
     }
 
     @Test
@@ -202,12 +202,13 @@ public class PanelsCoverageTest {
     public void advancedHistoryRendersInactiveBranchesAndProtectedDiff() throws Exception {
         try (GitConfig config = host.open()) { config.createBranch("feature", "HEAD"); }
         host.allowDiff = false;
+        host.allowFile = false;
         tester.startComponentInPage(new ConfigurationHistoryPanel("history", host, ConfigurationHistoryPanel.Mode.ADVANCED));
         String response = tester.getLastResponseAsString();
         assertTrue(response.contains("cfg-advanced"));
         assertTrue(response.contains("feature"));
         tester.clickLink("history:diffTab");
-        assertTrue(tester.getLastResponseAsString().contains("protected by the host security policy"));
+        assertTrue(tester.getLastResponseAsString().contains("Content omitted by preview policy"));
     }
 
     @Test
