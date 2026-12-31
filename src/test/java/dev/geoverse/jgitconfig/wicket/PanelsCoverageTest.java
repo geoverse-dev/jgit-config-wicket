@@ -106,9 +106,9 @@ public class PanelsCoverageTest {
         RemotesPanel remotes = new RemotesPanel("remotes", host);
         assertEquals(ConfigHost.Access.READ, remotes.access("List remotes"));
         assertEquals(ConfigHost.Access.REMOTE, remotes.access("Add remote"));
-        assertEquals(ConfigHost.Access.REMOTE, remotes.access("Fetch"));
-        assertEquals(ConfigHost.Access.REMOTE, remotes.access("Pull fast-forward"));
-        assertEquals(ConfigHost.Access.REMOTE, remotes.access("Push"));
+        assertEquals(ConfigHost.Access.FETCH, remotes.access("Fetch"));
+        assertEquals(ConfigHost.Access.UPDATE, remotes.access("Pull fast-forward"));
+        assertEquals(ConfigHost.Access.PUBLISH, remotes.access("Push"));
     }
 
     @Test
@@ -423,7 +423,7 @@ public class PanelsCoverageTest {
             assertThrows(Exception.class, () -> remotes.execute(config, "Fetch", "missing", ""));
             assertThrows(Exception.class, () -> remotes.execute(config, "Pull fast-forward", "missing", "main"));
             assertThrows(Exception.class, () -> remotes.execute(config, "Push", "missing", ""));
-            assertEquals(ConfigHost.Access.REMOTE, remotes.access("Push"));
+            assertEquals(ConfigHost.Access.PUBLISH, remotes.access("Push"));
             assertThrows(IllegalArgumentException.class, () -> remotes.access("bad"));
         }
     }

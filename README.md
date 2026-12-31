@@ -17,7 +17,20 @@ add(new ConfigurationManagerPanel("gitconfig", host));
 
 WicketTester covers rendering and the user mutation flows. See docs for integration and security constraints.
 
+Embed `SynchronizationPanel` alongside the history panel for optional remote synchronization. Hosts implement
+`configuredRemote` and `prepareRemote` and authorize `FETCH`, `PUBLISH` and
+`UPDATE` separately. Default methods delegate all Git operations to the core
+and close operation credentials. Configure these permissions explicitly when
+migrating an existing host that previously supported only `REMOTE`.
+The panel preserves the history selection when submitting its forms and never
+accepts a destination URL or secret from the browser. Status uses last-observed
+tracking refs; remote checks are explicit.
+
 ## Security and Operational Considerations
+
+The host supplies fresh credentials for each remote operation. Remote panels
+close those credentials on both success and failure; credentials must never be
+stored in a page model or in a serializable host implementation.
 
 - Never commit passwords, credentials, tokens, private keys, or sensitive personal data to Git.
 - Restrict access to configuration repositories and their history.

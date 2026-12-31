@@ -3,11 +3,18 @@ import java.io.Serializable;
 import dev.geoverse.jgitconfig.GitConfig;
 /** Host-owned authorization and repository access. Never capture an open GitConfig in a page. */
 public interface ConfigHost extends Serializable {
- enum Access { READ, WRITE, REMOTE }
+ enum Access { READ, WRITE, REMOTE, FETCH, PUBLISH, UPDATE }
  void authorize(Access access) throws Exception;
  GitConfig open() throws Exception;
  GitConfig.Identity identity() throws Exception;
  default GitConfig.Credentials credentials(String remote) throws Exception { return null; }
+ default String configuredRemote() throws Exception { return null; }
+ default void prepareRemote(GitConfig config,String remote) throws Exception {}
+ default GitConfig.RemoteState remoteState(GitConfig config,String remote) throws Exception { authorize(Access.READ);return config.remoteState(remote); }
+ default void addRemote(GitConfig config,String remote,String url) throws Exception { authorize(Access.REMOTE);config.addRemote(remote,url); }
+ default void fetch(GitConfig config,String remote) throws Exception { authorize(Access.FETCH);prepareRemote(config,remote);try(var c=credentials(remote)){config.fetch(remote,c);} }
+ default void publish(GitConfig config,String remote) throws Exception { authorize(Access.PUBLISH);prepareRemote(config,remote);try(var c=credentials(remote)){config.push(remote,c);} }
+ default void updateFromRemote(GitConfig config,String remote,String branch) throws Exception { authorize(Access.UPDATE);prepareRemote(config,remote);try(var c=credentials(remote)){config.pull(remote,branch,c);} }
  default boolean canReadFile(String path) { return false; }
  default boolean canReadDiff() { return false; }
  default java.util.List<String> customIgnoreRules() throws Exception { return java.util.List.of(); }

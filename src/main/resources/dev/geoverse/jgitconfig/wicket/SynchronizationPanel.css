@@ -1,0 +1,7 @@
+.cfg-sync{margin:20px 0;padding:18px 22px;border:1px solid #dbe4ee;border-radius:10px;background:#fff;color:#24364d}
+.cfg-sync h3{margin:0 0 10px;font-size:17px}
+.cfg-sync p{margin:8px 0;line-height:1.5}
+.cfg-sync form{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 18px 8px 0}
+.cfg-sync label{font-weight:normal}
+.cfg-sync button{padding:7px 12px;border:1px solid #bed0e5;border-radius:6px;background:#f2f7fd;color:#173f6b;cursor:pointer}
+.cfg-sync button:hover{background:#e5effb}

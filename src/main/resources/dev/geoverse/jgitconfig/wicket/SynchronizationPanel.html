@@ -1,0 +1,11 @@
+<wicket:panel xmlns:wicket="http://wicket.apache.org">
+  <section class="cfg-sync">
+    <h3>Remote synchronization</h3>
+    <p wicket:id="status"></p>
+    <p wicket:id="result" role="status"></p>
+    <form wicket:id="check"><label><input type="checkbox" wicket:id="confirm"/> Confirm check</label> <button type="submit">Check remote</button></form>
+    <form wicket:id="publish"><label><input type="checkbox" wicket:id="confirm"/> Confirm publication</label> <button type="submit">Publish saved versions</button></form>
+    <form wicket:id="update"><label><input type="checkbox" wicket:id="confirm"/> Confirm maintenance and update</label> <button type="submit">Apply remote update</button></form>
+    <p>Saving versions is local. Publication is explicit. Applying remote updates requires a clean working tree and maintenance isolation.</p>
+  </section>
+</wicket:panel>
