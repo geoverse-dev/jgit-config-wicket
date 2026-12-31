@@ -179,7 +179,7 @@ public final class ConfigurationHistoryPanel extends Panel {
                     host.authorize(ConfigHost.Access.WRITE);
                     try (GitConfig config = host.open()) {
                         if (selectedId.getObject() == null || selectedId.getObject().isBlank()) throw new IllegalStateException("No selected version");
-                        config.restore(selectedId.getObject(), "Restore saved version: " + selectedMessage.getObject(), host.identity());
+                        host.restore(config,selectedId.getObject(), "Restore saved version: " + selectedMessage.getObject());
                     }
                     setResponsePage(getPage().getClass());
                 } catch (Exception e) { error("The selected version could not be restored. Save or discard pending changes first."); }

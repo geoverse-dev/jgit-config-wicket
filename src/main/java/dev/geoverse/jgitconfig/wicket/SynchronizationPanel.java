@@ -53,7 +53,7 @@ public final class SynchronizationPanel extends Panel {
                     status.setObject(summary());
                     result.setObject(access == ConfigHost.Access.FETCH ? "Remote checked; the active catalog has not changed."
                             : access == ConfigHost.Access.PUBLISH ? "Saved versions published."
-                            : "Remote update applied. Verify the catalog and map services before ending maintenance.");
+                            : host.activationPending()?"Remote update queued; reload and verification are pending.":"Remote update applied. Verify the catalog and map services before ending maintenance.");
                     if(access == ConfigHost.Access.UPDATE) activationListener.applied();
                 } catch (Exception e) {
                     result.setObject("Synchronization could not be completed. Check permissions, remote configuration and maintenance status. For an update, also check pending changes and branch divergence.");

@@ -15,6 +15,8 @@ add(new ConfigurationManagerPanel("gitconfig", host));
 ```
 `ConfigurationHistoryPanel` is the user-oriented view for pending changes, saved versions, safe discard and non-destructive restoration. `ConfigurationManagerPanel` retains technical operations for advanced diagnostics. Implement ConfigHost with host authorization, repository factory, identity, lifecycle and optional domain-specific path descriptions. Individual panels can be embedded separately. No GeoServer, Spring, HTTP server or REST dependencies.
 
+Hosts may override `restore`, `checkout`, `activateBranch` and remote update to dispatch a complete activation transaction outside the Wicket request. `activationPending()` distinguishes queued work from completed activation; the host page must display progress and eventual verification/recovery status. The default implementations remain synchronous. No repository, credential or host service is serialized into a page.
+
 WicketTester covers rendering and the user mutation flows. See docs for integration and security constraints.
 
 Embed `SynchronizationPanel` alongside the history panel for optional remote synchronization. Hosts implement

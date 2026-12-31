@@ -15,6 +15,10 @@ public interface ConfigHost extends Serializable {
  default void fetch(GitConfig config,String remote) throws Exception { authorize(Access.FETCH);prepareRemote(config,remote);try(var c=credentials(remote)){config.fetch(remote,c);} }
  default void publish(GitConfig config,String remote) throws Exception { authorize(Access.PUBLISH);prepareRemote(config,remote);try(var c=credentials(remote)){config.push(remote,c);} }
  default void updateFromRemote(GitConfig config,String remote,String branch) throws Exception { authorize(Access.UPDATE);prepareRemote(config,remote);try(var c=credentials(remote)){config.pull(remote,branch,c);} }
+ default void restore(GitConfig config,String revision,String message) throws Exception { authorize(Access.WRITE);config.restore(revision,message,identity()); }
+ default void checkout(GitConfig config,String revision) throws Exception { authorize(Access.WRITE);config.checkout(revision); }
+ default void activateBranch(GitConfig config,String branch) throws Exception { authorize(Access.WRITE);config.activateBranch(branch); }
+ default boolean activationPending() { return false; }
  default boolean canReadFile(String path) { return false; }
  default boolean canReadDiff() { return false; }
  default java.util.List<String> customIgnoreRules() throws Exception { return java.util.List.of(); }

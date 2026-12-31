@@ -15,6 +15,7 @@ public abstract class OperationPanel extends Panel {
    try { var access=access(action.getObject()); host.authorize(access);
     if(access!=ConfigHost.Access.READ && !Boolean.TRUE.equals(confirm.getObject())) {result.setObject("Confirmation required"); return;}
     try(GitConfig g=host.open()){String output=execute(g,action.getObject(),a.getObject()==null?"":a.getObject(),b.getObject()==null?"":b.getObject()); result.setObject(output.length()>100000?output.substring(0,100000)+"\n[truncated]":output);}
+    if(host.activationPending())setResponsePage(getPage().getClass());
    } catch(Exception e){result.setObject("Operation failed or denied. Consult the host administrator.");} finally {confirm.setObject(false);}
   }};
   form.add(new DropDownChoice<String>("action",action,actions).setRequired(true)); form.add(new TextArea<String>("a",a)); form.add(new TextField<String>("b",b)); form.add(new CheckBox("confirm",confirm)); add(form);

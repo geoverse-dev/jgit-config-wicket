@@ -8,5 +8,5 @@ case "Create branch" -> ConfigHost.Access.WRITE;
 case "Activate branch" -> ConfigHost.Access.WRITE; default -> throw new IllegalArgumentException();};}
  @Override protected String execute(GitConfig g,String action,String a,String b) throws Exception {switch(action){case "List branches" -> { return g.branches().toString(); }
 case "Create branch" -> { g.createBranch(a,ref(b)); return "Branch created"; }
-case "Activate branch" -> { g.activateBranch(a); return "Branch activated"; } default -> throw new IllegalArgumentException();}}
+case "Activate branch" -> { host.activateBranch(g,a); return host.activationPending()?"Activation queued":"Branch activated"; } default -> throw new IllegalArgumentException();}}
 }
