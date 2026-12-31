@@ -129,8 +129,19 @@ public final class ConfigurationHistoryPanel extends Panel {
         add(save, discard);
     }
 
-    private static AjaxLink<Void> tab(String id, WebMarkupContainer show, WebMarkupContainer hideA, WebMarkupContainer hideB) {
-        return new AjaxLink<>(id) { @Override public void onClick(AjaxRequestTarget target) { show.setVisible(true); hideA.setVisible(false); hideB.setVisible(false); target.add(show, hideA, hideB); } };
+    @Override protected void onConfigure() {
+        super.onConfigure();
+        try { host.authorize(ConfigHost.Access.READ); }
+        catch (Exception denied) {
+            for (var child : this) child.setVisible(false);
+            get("notice").setVisible(true).setDefaultModelObject("Configuration history is temporarily unavailable.");
+        }
+    }
+    private AjaxLink<Void> tab(String id, WebMarkupContainer show, WebMarkupContainer hideA, WebMarkupContainer hideB) {
+        return new AjaxLink<>(id) { @Override public void onClick(AjaxRequestTarget target) {
+            try {host.authorize(ConfigHost.Access.READ);show.setVisible(true);hideA.setVisible(false);hideB.setVisible(false);target.add(show,hideA,hideB);}
+            catch(Exception denied){error(host.failureMessage(denied));}
+        } };
     }
 
     @Override public void renderHead(IHeaderResponse response) {

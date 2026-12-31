@@ -21,6 +21,11 @@ public abstract class OperationPanel extends Panel {
   form.add(new DropDownChoice<String>("action",action,actions).setRequired(true)); form.add(new TextArea<String>("a",a)); form.add(new TextField<String>("b",b)); form.add(new CheckBox("confirm",confirm)); add(form);
  }
  protected static String ref(String s){return s.isBlank()?"HEAD":s;}
+ @Override protected void onConfigure(){
+  super.onConfigure();
+  try{host.authorize(ConfigHost.Access.READ);get("form").setVisible(true);}
+  catch(Exception denied){get("form").setVisible(false);get("result").setDefaultModelObject("Operation failed or denied. Consult the host administrator.");}
+ }
  protected abstract ConfigHost.Access access(String action);
  protected abstract String execute(GitConfig g,String action,String a,String b) throws Exception;
 }

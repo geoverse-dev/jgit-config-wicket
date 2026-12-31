@@ -35,7 +35,7 @@ public class ConfigurationReviewTest {
         assertTrue(tester.getLastResponseAsString().contains("WARNING:"));
         host.denied=true;tester.clickLink("review:pending");
         assertTrue(tester.getLastResponseAsString().contains("not permitted"));
-        host.denied=false;host.block=false;Files.delete(Path.of(host.root,"config.xml"));
+        host.denied=false;host.block=false;Files.delete(Path.of(host.root,"config.xml"));render();
         tester.clickLink("review:pending");assertTrue(tester.getLastResponseAsString().contains("DELETE"));
     }
     @Test public void comparesVersionsUsingAjaxWithoutResettingSelectionAndDownloadReauthorizes() throws Exception {

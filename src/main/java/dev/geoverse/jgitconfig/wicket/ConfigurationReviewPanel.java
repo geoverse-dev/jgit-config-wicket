@@ -71,4 +71,12 @@ public final class ConfigurationReviewPanel extends Panel {
         return changes.size() + " changed catalog files\n" + String.join("\n", lines)
                 + (changes.size() > 200 ? "\n[remaining paths omitted]" : "");
     }
+    @Override protected void onConfigure() {
+        super.onConfigure();
+        try {host.authorize(ConfigHost.Access.READ);get("compare").setVisible(true);get("pending").setVisible(true);}
+        catch(Exception denied){
+            get("result").setDefaultModelObject(host.failureMessage(denied));get("preview").setDefaultModelObject("");
+            get("compare").setVisible(false);get("pending").setVisible(false);
+        }
+    }
 }

@@ -477,6 +477,18 @@ public class PanelsCoverageTest {
         return panel;
     }
 
+    @Test public void staleReadTabsAndRendersDoNotExposePreviouslyAuthorizedContent() throws Exception {
+        Files.writeString(root.resolve("config.xml"),"ADMIN_ONLY_CATALOG_VALUE");
+        try(var config=host.open()){config.commit("changed",host.identity());}
+        tester.startPage(HistoryTestPage.class);tester.clickLink("history:diffTab");
+        assertTrue(tester.getLastResponseAsString().contains("ADMIN_ONLY_CATALOG_VALUE"));
+        host.denied=true;tester.clickLink("history:changesTab");
+        assertFalse(tester.getLastResponseAsString().contains("ADMIN_ONLY_CATALOG_VALUE"));
+        tester.startPage(tester.getLastRenderedPage());
+        assertFalse(tester.getLastResponseAsString().contains("ADMIN_ONLY_CATALOG_VALUE"));
+        tester.assertInvisible("history:diffPanel");
+    }
+
     public static final class HistoryTestPage extends WebPage {
         private static TestHost host;
 
